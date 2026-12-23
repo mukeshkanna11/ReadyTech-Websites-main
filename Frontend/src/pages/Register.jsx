@@ -3,6 +3,10 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 
+const API_BASE_URL = import.meta.env.DEV
+  ? "http://localhost:5000/api"
+  : (import.meta.env.VITE_API_BASE_URL || "https://readytech-websites.onrender.com/api");
+
 export default function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -32,7 +36,7 @@ export default function Register() {
 
     try {
       const res = await fetch(
-        "https://readytech-websites.onrender.com/api/auth/register",
+        `${API_BASE_URL}/auth/register`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

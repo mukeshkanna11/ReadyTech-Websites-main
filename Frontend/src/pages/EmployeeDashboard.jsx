@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import EmployeeProductsPanel from "../components/EmployeeProductsPanel";
 
 // Auto-detect backend
 const BASE_URL =
@@ -437,7 +438,7 @@ const EmployeeDashboard = () => {
 
       {/* TABS */}
       <div className="flex justify-center mb-8 space-x-2">
-        {["work", "attendance", "ticket"].map((t) => (
+        {["work", "attendance", "ticket", "products"].map((t) => (
           <button
             key={t}
             className={`px-6 py-2 font-semibold rounded-lg transition-all ${
@@ -447,7 +448,7 @@ const EmployeeDashboard = () => {
             }`}
             onClick={() => setTab(t)}
           >
-            {t === "work" ? "My Tasks" : t === "attendance" ? "My Attendance" : "Support Tickets"}
+            {t === "work" ? "My Tasks" : t === "attendance" ? "My Attendance" : t === "ticket" ? "Support Tickets" : "Products"}
           </button>
         ))}
       </div>
@@ -660,6 +661,8 @@ const EmployeeDashboard = () => {
             </div>
           </div>
         )}
+
+        {tab === "products" && <EmployeeProductsPanel />}
       </div>
     </div>
   );

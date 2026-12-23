@@ -12,7 +12,9 @@ console.log("=================================");
 // ==========================================
 // Resend Client
 // ==========================================
-const resend = new Resend(process.env.RESEND_API_KEY);
+const resend = process.env.BACKEND_LOCAL_TEST === "true"
+  ? null
+  : new Resend(process.env.RESEND_API_KEY);
 
 // ==========================================
 // Send Helpdesk Mail
@@ -22,6 +24,10 @@ export const sendHelpdeskMail = async ({
   customerMessage,
   customerName = "Website Visitor",
 }) => {
+  if (process.env.BACKEND_LOCAL_TEST === "true") {
+    return { success: true, skipped: true };
+  }
+
   try {
     console.log("=================================");
     console.log("📨 RESEND EMAIL FUNCTION CALLED");

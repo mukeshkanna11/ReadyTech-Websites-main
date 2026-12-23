@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import ProductManagementPanel from "../components/ProductManagementPanel";
 
 const BASE_URL =
   import.meta.env.MODE === "development"
@@ -604,7 +605,7 @@ async function sendReply(ticketId) {
 
       {/* TABS */}
       <div className="flex justify-center gap-4 mb-8">
-        {["work", "attendance", "support"].map((tab) => (
+        {["work", "attendance", "support", "products"].map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
@@ -871,6 +872,8 @@ async function sendReply(ticketId) {
           ))}
         </div>
       )}
+
+      {activeTab === "products" && <ProductManagementPanel />}
     </div>
   );
 }

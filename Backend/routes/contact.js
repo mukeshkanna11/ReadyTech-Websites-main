@@ -3,7 +3,7 @@ import dotenv from "dotenv";
 import validator from "validator";
 import { Resend } from "resend";
 
-dotenv.config();
+dotenv.config({ path: process.env.BACKEND_ENV_FILE || ".env" });
 
 const router = express.Router();
 
@@ -246,6 +246,13 @@ router.post(
         return res.status(400).json({
           success: false,
           msg: "Email and message required.",
+        });
+      }
+
+      if (process.env.BACKEND_LOCAL_TEST === "true") {
+        return res.status(200).json({
+          success: true,
+          msg: "Helpdesk message received.",
         });
       }
 

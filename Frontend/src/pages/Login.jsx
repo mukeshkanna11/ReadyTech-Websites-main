@@ -15,6 +15,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [employeeId, setEmployeeId] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   // Fetch selected role
   useEffect(() => {
@@ -26,59 +27,85 @@ export default function Login() {
     }
   }, [navigate]);
 
-  // 🌐 Backend base URL (auto switch for dev/prod)
-  const API_BASE =
-    import.meta.env.VITE_API_URL ||
-    "https://readytech-websites.onrender.com"; // fallback to Render backend
+  // Local development uses the local backend.
+  // Production uses the configured production API URL.
+  const API_BASE = (
+    import.meta.env.DEV
+      ? "http://localhost:5000/api"
+      : (
+          import.meta.env.VITE_API_BASE_URL ||
+          import.meta.env.VITE_API_URL ||
+          "https://readytech-websites.onrender.com/api"
+        )
+  ).replace(/\/+$/, "");
 
   const handleLogin = async (e) => {
     e.preventDefault();
+
+    if (loading) return;
+
     setError("");
 
-    if (!role || !email || !password || !employeeId) {
+    if (!role || !email.trim() || !password || !employeeId.trim()) {
       setError("All fields are required.");
       return;
     }
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 20000);
+
+    setLoading(true);
+
     try {
-      const response = await fetch(`${API_BASE}/api/auth/login`, {
+      const response = await fetch(`${API_BASE}/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ email, password, employeeId }),
-        credentials: "include", // ✅ enables cookies / tokens via CORS
-        mode: "cors", // ✅ explicitly enable CORS mode
+        body: JSON.stringify({
+          email: email.trim(),
+          password,
+          employeeId: employeeId.trim(),
+        }),
+        credentials: "include",
+        signal: controller.signal,
       });
 
-      // Check if backend unreachable (CORS/network)
+      const data = await response.json().catch(() => ({}));
+
       if (!response.ok) {
-        if (response.status === 0) {
-          throw new Error(
-            "Network or CORS error: Unable to connect to backend. Please check server CORS setup."
-          );
-        }
-        const data = await response.json();
-        throw new Error(data.msg || "Login failed. Please try again.");
+        throw new Error(
+          data.msg || data.message || "Login failed. Please check your credentials."
+        );
       }
 
-      const data = await response.json();
       const userRole = data.user?.role?.toLowerCase();
 
-      if (userRole !== "admin" && userRole !== "employee") {
-        setError("Invalid role assigned.");
-        return;
+      if (!data.token || !data.user ||
+          (userRole !== "admin" && userRole !== "employee")) {
+        throw new Error("Invalid login response from server.");
       }
 
-      // Save token + user info
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
 
-      // Redirect by role
-      navigate(userRole === "admin" ? "/admin-dashboard" : "/employee-dashboard");
+      navigate(
+        userRole === "admin" ? "/admin-dashboard" : "/employee-dashboard",
+        { replace: true }
+      );
     } catch (err) {
       console.error("Login error:", err);
-      setError(err.message);
+
+      if (err.name === "AbortError") {
+        setError("Login request timed out. Please check whether the local backend and database are running.");
+      } else {
+        setError(
+          err.message || "Unable to connect to the login server."
+        );
+      }
+    } finally {
+      clearTimeout(timeoutId);
+      setLoading(false);
     }
   };
 
@@ -177,9 +204,17 @@ export default function Login() {
 
           <button
             type="submit"
-            className={`w-full py-2 font-semibold rounded-lg shadow-md transition-all hover:scale-105 ${accentClasses}`}
+            disabled={loading}
+            aria-busy={loading}
+            className={`w-full py-2 font-semibold rounded-lg shadow-md transition-all ${
+              loading ? "opacity-70 cursor-not-allowed" : "hover:scale-105"
+            } ${accentClasses}`}
           >
-            {isAdmin ? "Login as Admin" : "Login as Employee"}
+            {loading
+              ? "Signing in..."
+              : isAdmin
+                ? "Login as Admin"
+                : "Login as Employee"}
           </button>
         </form>
 

@@ -16,6 +16,7 @@ import Services from "./pages/Services";
 import Contact from "./pages/Contact";
 import Development from "./pages/Development";
 import Products from "./pages/Products"
+import CustomerSubscriptions from "./pages/CustomerSubscriptions";
 import Demo from "./pages/Demo";
 import Register from "./pages/Register";
 import PaymentSection from "./pages/PaymentSection";
@@ -108,6 +109,7 @@ export default function App() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/development" element={<Development />} />
           <Route path="/products" element={<Products/>} />
+          <Route path="/my-subscriptions" element={<CustomerSubscriptions />} />
           <Route path="/demo" element={<Demo />} />
           <Route path="/register" element={<Register />} />
           <Route path="/payment" element={<PaymentSection />} />
