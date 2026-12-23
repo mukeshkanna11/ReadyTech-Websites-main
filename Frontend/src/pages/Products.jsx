@@ -2912,7 +2912,34 @@ export default function Products() {
 
         setDisplayProducts(products.map((base) => {
           const remote = published.find((item) => item.id === base.id);
-          return remote ? mergePublishedProduct(base, remote) : base;
+          if (!remote) return base;
+
+          const merged = mergePublishedProduct(base, remote);
+
+          // Checkout identifiers are code-owned, not public catalogue fields.
+          if (base.id === "crm-erp" && base.pricing?.billing) {
+            merged.pricing = {
+              ...merged.pricing,
+              billing: base.pricing.billing,
+              plans: (merged.pricing?.plans || []).map((plan) => {
+                const localPlan = base.pricing.plans?.find(
+                  (item) => item.id === plan.id
+                );
+                if (!localPlan) return plan;
+
+                const nextPlan = { ...plan };
+                delete nextPlan.billingPlan;
+
+                if (Object.prototype.hasOwnProperty.call(localPlan, "billingPlan")) {
+                  nextPlan.billingPlan = localPlan.billingPlan;
+                }
+
+                return nextPlan;
+              }),
+            };
+          }
+
+          return merged;
         }));
       })
       .catch((error) => {
